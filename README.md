@@ -1,24 +1,21 @@
-# Proyecto final de Machine Learning Techinques
+# Machine Learning Techniques Final Project
 
-## Resumen en video
-- El siguiente [video](https://uniandes-my.sharepoint.com/personal/mv_robles_uniandes_edu_co/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fmv%5Frobles%5Funiandes%5Fedu%5Fco%2FDocuments%2FCursos%20Maestr%C3%ADa%2FProyecto%20MLT%2FVideo%20proyecto&ga=1) contiene la informacion resumida del proceso completo.
-
-## Integrantes
+## Team Members
 - Nicolas Laverde Manotas
 - Melissa Robles Carmona
 - Johan Rodriguez Portela
 
-## Generalidades del proyecto
-Este proyecto consiste en desarrollar un flujo de texto a malla 3D especializado en mallas biomedicas. Para ver detalles de la propuesta inicial se recomienda leer la [propuesta de investigacion](proposal.pdf). Para, detalles acerca de resultados y marco teorico completo se recomenda leer el [articulo de investigacion](article.pdf).
+## Project Overview
+This project consists of developing a text-to-3D mesh workflow specialized in biomedical meshes. To see details of the initial proposal, it is recommended to read the [research proposal](proposal.pdf). For details about results and complete theoretical framework, it is recommended to read the [research article](article.pdf).
 
-## Estructura del repositorio
-El repositorio se encuentra dividido en 2 segmentos de ejecucion:
+## Repository Structure
+The repository is divided into 2 execution segments:
 
-### 1. Generacion del dataset
-Contiene el csv, los scripts y notebooks necesarios para generar el dataset de entrenamiento. Esto se puede hallar en la carpeta [dataset](dataset).
+### 1. Dataset Generation
+Contains the csv, scripts and notebooks necessary to generate the training dataset. This can be found in the [dataset](dataset) folder.
 
-### 2. Entrenamiento de modelo
-Contiene los scripts y notebooks necesarios para entrenar el modelo de texto a malla, asi como desplegar el modelo para generar mallas no vistas en entrenamiento. Todo esto, se encuentra en la carpeta [project](project).
+### 2. Model Training
+Contains the scripts and notebooks necessary to train the text-to-mesh model, as well as deploy the model to generate meshes not seen in training. All of this is found in the [project](project) folder.
 
-## Requisitos generales
-El proyecto se hizo en una maquina compatible con CUDA 12.2 y pytorch >= 2.2.0. En cuanto a hardware, se requiere una GPU con al menos 6 GB de VRAM.
+## General Requirements
+The project was made on a machine compatible with CUDA 12.2 and pytorch >= 2.2.0. In terms of hardware, a GPU with at least 6 GB of VRAM is required.
