@@ -1,5 +1,12 @@
 import os
 
+os.environ['CUDA_VISIBLE_DEVICES'] = "0"
+
+import signal
+import functools
+
+import logging
+
 import torch
 import shutil
 
@@ -19,7 +26,7 @@ from getpass import getpass
 
 
 # CONSTANTS
-SAMPLE_SIZE = 600
+SAMPLE_SIZE = 2500
 RANDOM_STATE = 42
 DATASET_PATH = "./dataset_obj"
 CACHE_FOLDER = "temp_data_images"
@@ -38,7 +45,7 @@ xm = load_model('transmitter', device=device)
 organs_selected = pd.read_csv('./organs_selected.csv')
 _, organs_selected = train_test_split(
     organs_selected,
-    train_size=SAMPLE_SIZE,
+    test_size=SAMPLE_SIZE,
     stratify=organs_selected["Category"],
     random_state=RANDOM_STATE
 )
@@ -69,6 +76,29 @@ def convert_stl_to_obj(path_stl, path_obj):
     pass
   return path_obj
 
+def timeout(seconds=5, default=None):
+
+    def decorator(func):
+
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+
+            def handle_timeout(signum, frame):
+                raise TimeoutError()
+
+            signal.signal(signal.SIGALRM, handle_timeout)
+            signal.alarm(seconds)
+
+            result = func(*args, **kwargs)
+
+            signal.alarm(0)
+
+            return result
+
+        return wrapper
+
+    return decorator
+
 def create_latent_representation(path_obj, path_latent):
     batch = load_or_create_multimodal_batch(
         device,
@@ -87,6 +117,10 @@ def create_latent_representation(path_obj, path_latent):
         pass
     return latent
 
+@timeout(seconds=300, default=None) # Object 817 or 818 is stuck forever!
+def str_to_latent(path_stl, path_obj, path_latente):
+    convert_stl_to_obj(path_stl, path_obj)
+    create_latent_representation(path_obj, path_latente)
 
 if not os.path.exists(DATASET_PATH):
     os.mkdir(DATASET_PATH)
@@ -96,16 +130,16 @@ for index, row in tqdm(organs_selected.iterrows()):
     try:
         name = row.Name[:-4]
         url = row.URL
-
+        path_latente = os.path.join(DATASET_PATH, f"{index}_{name}.pt")
+        if os.path.exists(path_latente): # Skip ready files
+            continue
         path_stl = read_stl(url)
         path_obj = path_stl.replace('.stl', '.obj')
-        obj_file = convert_stl_to_obj(path_stl, path_obj)
-        path_latente = os.path.join(DATASET_PATH, f"{index}_{name}.pt")
-        # print(path_stl, path_obj, path_latente)
-        latent = create_latent_representation(path_obj, path_latente)
+        str_to_latent(path_stl, path_obj, path_latente)
         torch.cuda.empty_cache()
         shutil.rmtree(CACHE_FOLDER)
         #os.system(f"echo '{password}' | sudo -S rm -r /tmp/*")
     except Exception as e:
-        print(e)
+        print(f"Failed index: {index} with error message:")
+        logging.exception(e)
         continue

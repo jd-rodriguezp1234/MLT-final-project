@@ -1,4 +1,6 @@
 import os
+os.environ['CUDA_VISIBLE_DEVICES'] = "2"
+
 import torch
 import streamlit as st
 

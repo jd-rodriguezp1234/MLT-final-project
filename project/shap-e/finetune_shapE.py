@@ -4,7 +4,8 @@
 #
 # This code is licensed under the MIT License.
 # ==============================================================================
-
+import os
+os.environ['CUDA_VISIBLE_DEVICES'] = "0"
 
 import torch
 import gc
@@ -48,8 +49,8 @@ def setup_ddp(gpu, args):
 
 class shapE_train_dataset(Dataset):
     def __init__(self, latent_code_path):
-        self.captions = pd.read_csv('/home/estudiante/dataset/organs_selected_complete.csv', header=None)
-        self.valid_uid = list(pickle.load(open('/home/estudiante/dataset/train_organs.pickle','rb')))
+        self.captions = pd.read_csv('/home/jdrodriguezp1234/MLT-final-project/dataset/organs_selected_complete.csv', header=None)
+        self.valid_uid = list(pickle.load(open('/home/jdrodriguezp1234/MLT-final-project/dataset/train_organs.pickle','rb')))
         self.final_uid = self.valid_uid
         self.n2idx = {}
         for i in range(len(self.captions)):
@@ -67,8 +68,8 @@ class shapE_train_dataset(Dataset):
 
 class shapE_val_dataset(Dataset):
     def __init__(self, latent_code_path):
-        self.captions = pd.read_csv('/home/estudiante/dataset/organs_selected_complete.csv', header=None)
-        self.valid_uid = list(pickle.load(open('/home/estudiante/dataset/val_organs.pickle','rb')))
+        self.captions = pd.read_csv('/home/jdrodriguezp1234/MLT-final-project/dataset/organs_selected_complete.csv', header=None)
+        self.valid_uid = list(pickle.load(open('/home/jdrodriguezp1234/MLT-final-project/dataset/val_organs.pickle','rb')))
         self.final_uid = self.valid_uid
         self.n2idx = {}
         for i in range(len(self.captions)):
@@ -140,10 +141,12 @@ def train(rank, args):
     if resume_flag:
         optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
         lr_scheduler.load_state_dict(checkpoint['scheduler_state_dict'])
+    
+    writer.writerow(["Total time", "Batch duration", "Epoch", "Batch number inside epoch", "Batch number", "Train loss", "Val loss", "Batch loss"])
 
     step_count = 0
+    s = time.time()
     for epoch in tqdm(range(start_epoch, niter)):
-        s = time.time()
         for i, data in tqdm(enumerate(data_loader), leave=False):
             step_count += 1
             if i + start_iter == total_iter_per_epoch:
@@ -231,7 +234,7 @@ def train(rank, args):
                         gc.collect()
                         torch.cuda.empty_cache()
                         
-                        writer.writerow([time.time()-s2, epoch, i+1, step_count, train_mean_loss, val_mean_loss, final_loss.item()])
+                        writer.writerow([time.time()-s, time.time()-s2, epoch, i+1, step_count, train_mean_loss, val_mean_loss, final_loss.item()])
 
                         gc.collect()
                         torch.cuda.empty_cache()
@@ -245,7 +248,7 @@ def train(rank, args):
                         except:
                             pass
 
-        if epoch in [0, 12, 24]:
+        if epoch in [0, 12, 24, 49]:
             torch.save({
                 'model_state_dict': model.state_dict(), 
                 'optimizer_state_dict': optimizer.state_dict(),
@@ -257,6 +260,7 @@ def train(rank, args):
         
 
 if __name__ == '__main__':
+    # python finetune_shapE.py --gpus 1 --batch_size 8 --save_name med_shape_e --latent_code_path /home/jdrodriguezp1234/MLT-final-project/dataset/dataset_obj/ --epoch 51
     parser = argparse.ArgumentParser()
     model_group = parser.add_argument_group('Model settings')
     model_group.add_argument('--port', type = str, default = '12356', help = 'port for parallel')
