@@ -106,6 +106,8 @@ parso==0.8.4
 pexpect==4.9.0
 pillow==10.3.0
 platformdirs==4.2.1
+plyfile==1.1.2
+plotly==6.3.0
 pooch==1.8.1
 portalocker==2.8.2
 prometheus_client==0.20.0
