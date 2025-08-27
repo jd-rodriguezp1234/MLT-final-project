@@ -25,24 +25,25 @@ def reset():
     st.cache_resource.clear()
 
 if __name__ == "__main__": 
-    st.title('Generador de mallas biomédicas')
+    st.title('Biomedical mesh generator')
     st.markdown(
-        "Este generador de mallas biomédicas permite crear una malla biomédica partiendo de una descripción en lenguaje natural."
+        "This biomedical mesh generator allows the creation of a biomedical mesh starting from a Natural Language Text Description"
     )
     st.subheader(
-        "Instrucciones"
+        "Instructions"
     )
     st.markdown(
         """
-        1. Elige una versión de modelo para predecir y escribir tu prompt. Las versiones de modelo están determinadas por el número de epochs de finetuning.
-        2. Visualiza la malla de manera interactiva.
-        3. Si te gusta el resultado, descarga el objeto en formato ply con el botón de descarga.
-        4. Si deseas generar una nueva malla presiona el botón de "Nuevo experimento" y selecciona las nuevas opciones."""
+        1. Choose the model version to predict and write your prompt. Model versions are determined by the number of epochs from the fine-tuning process.
+        2. View the mesh interactively.
+        3. If you like the result, download the object in .ply format by clicking the "Download" button.
+        4. If you want to generate a new mesh, press the "New experiment" button and set the new configuration.
+        """
     )
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     
-    with st.spinner('Cargando arquitectura'):
+    with st.spinner('Loading base model'):
         if 'transmitter' not in st.session_state:
             st.session_state['transmitter'] = load_model('transmitter', device=device)
         if 'model' not in st.session_state:
@@ -61,20 +62,20 @@ if __name__ == "__main__":
     ]
 
     st.selectbox(
-        label="Elige una versión de modelo",
+        label="Choose a model version",
         options= model_choices + ["Pretrained model"],
         index=None,
         key="input_model"
     )
     
     prompt = st.text_input(
-        "Ingresa tu prompt aquí",
+        "Write your prompt here",
         value="",
         key="input_prompt"
     )
 
     if st.session_state["input_model"]:
-        with st.spinner('Cargando pesos'):
+        with st.spinner('Loading weights'):
             if st.session_state["input_model"] in model_choices:
                 weights = st.session_state['model'].load_state_dict(
                     torch.load(
@@ -90,7 +91,7 @@ if __name__ == "__main__":
                 )
 
         if st.session_state["input_prompt"]:
-            with st.spinner('Generando malla'):
+            with st.spinner('Generating mesh'):
                 latents = sample_latents(
                     batch_size=st.session_state['batch_size'],
                     model=st.session_state['model'],
@@ -122,13 +123,13 @@ if __name__ == "__main__":
                     col1, col2, col3 = st.columns([1,1,1])
                     with col1:
                         down_btn = st.download_button(
-                            label="Descargar malla",
+                            label="Download",
                             data=f,
                             file_name=f"{prompt}.ply",
                             mime="application/octet-stream"
                           )
                     with col3:
                         new_btn = st.button(
-                            label="Nuevo experimento",
+                            label="New experiment",
                             on_click=reset
                         )
