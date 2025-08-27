@@ -51,6 +51,8 @@ It may happen that when executing the training script, an error occurs that the 
 ## Example generation
 To view an example of model generation just move the [small_test.ipynb](example_generation/small_test.ipynb) to the [shap-e](shap-e) folder, and modify the cells 2 and 10 to change the trained model path and prompts respectively, and execute all cells. If you want to change your prompt, just modify cell 10 and run all cells onwards.
 
+If you just want to use an already trained model file, **you still have to install the requirements and Shap-e for it to run**. The same applies for the steps below.
+
 ## Quantitative Evaluation
 To evaluate the model on test there is the [test_metrics.py](train_eval_scripts/test_metrics.py) file, which has to be copied to the [shap-e](shap-e) folder. After being copied, the following lines are modified:
 
