@@ -48,6 +48,9 @@ When running the script, the model_ckpts model checkpoint folder will be generat
 ### Possible Errors
 It may happen that when executing the training script, an error occurs that the `logs` folder and the `model_ckpts` folder do not exist. Therefore, it is recommended to create these folders before executing the script.
 
+## Example generation
+To view an example of model generation just move the [small_test.ipynb](example_generation/small_test.ipynb) to the [shap-e](shap-e) folder, and modify the cells 2 and 10 to change the trained model path and prompts respectively, and execute all cells. If you want to change your prompt, just modify cell 10 and run all cells onwards.
+
 ## Quantitative Evaluation
 To evaluate the model on test there is the [test_metrics.py](train_eval_scripts/test_metrics.py) file, which has to be copied to the [shap-e](shap-e) folder. After being copied, the following lines are modified:
 
@@ -65,7 +68,8 @@ For qualitative evaluation there is the [text2ply_shapE.py](train_eval_scripts/t
 - **Line 41**: Modified to have the path to the test id files.
 - **Line 42**: Modified to have the path to the csv file of ids and descriptions of the latent states.
 
-Once these values are modified, the script is executed with the command `python text2ply_shapE.py` within the [shap-e](shap-e) folder, and all meshes generated for test will be saved in the `shap-e/shapE_inference` folder in .ply format
+Once these values are modified, the script is executed with the command `python text2ply_shapE.py` within the [shap-e](shap-e) folder, and all meshes generated for test will be saved in the `shap-e/shapE_inference` folder in .ply format.
+
 
 ## Deployment
 For deployment there are the files [main.py](deploy_scripts/main.py) and [run.sh](deploy_scripts/run.sh), which are respectively the main deployment file with streamlit and the bash script to restart execution if there are memory or cache problems. To launch the application, you have to go to the [shap-e](shap-e) folder from the terminal and execute the following commands:
